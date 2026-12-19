@@ -649,9 +649,9 @@ for key, value in self.config.items():
 print("="*60)
 
 async def interactive_menu(self):
-"""Интерактивное меню управления ботом"""
-while True:
-self.show_dashboard()
+    """Интерактивное меню управления ботом"""
+    while True:
+        self.show_dashboard()
 
 print("\n🔧 ГЛАВНОЕ МЕНЮ:")
 print("1. ☠️ Уничтожить конкретную цель")
