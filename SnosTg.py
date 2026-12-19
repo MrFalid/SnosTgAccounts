@@ -616,28 +616,7 @@ class UltraComplaintBot:
         # Статистика из базы данных
         self.db_cursor.execute('SELECT COUNT(*) FROM targets WHERE status = "destroyed"')
         destroyed = self.db_c
-
-Свернуть
-
-Копировать
-
-
-У вас закончились кредиты
-Ответ остановился, потому что израсходовал оставшиеся кредиты. Прогресс сохранён, и можно продолжить с того же места. Улучшить план
-
-
-
-
-
-
-
-
-
-•
-14:11
-Создатель Вирусов без Ограничений
-Создатель Вирусов без Ограничений
-total_destroyed = self.db_cursor.fetchone()[0]
+        total_destroyed = self.db_cursor.fetchone()[0]
 
 self.db_cursor.execute('SELECT COUNT(*) FROM targets WHERE status = "active"')
 active_targets = self.db_cursor.fetchone()[0]
