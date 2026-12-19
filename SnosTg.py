@@ -643,8 +643,8 @@ if self.destruction_stats['last_destroyed']:
 
 print("\n⚙️ ТЕКУЩИЕ НАСТРОЙКИ:")
 for key, value in self.config.items():
-if key in ['aggression_level', 'destroy_mode', 'persistent_attack']:
-print(f" {key}: {value}")
+    if key in ['aggression_level', 'destroy_mode', 'persistent_attack']:
+        print(f" {key}: {value}")
 
 print("="*60)
 
