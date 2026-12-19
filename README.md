@@ -1,4 +1,4 @@
-SnoserTg v4.1
+SnoserTg v1.0.0
 
 Массовый репорт-бот для Telegram на Python + Telethon.
 
