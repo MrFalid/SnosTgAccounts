@@ -577,71 +577,68 @@ class UltraComplaintBot:
                             (user_id,)
                         )
                         exists = self.db_cursor.fetchone()
-                        
-                        if not exists:
-                            # Определяем приоритет по активности
-                            priority = 1
-                            if hasattr(dialog.entity, 'status'):
-                                priority += 1
-                            if dialog.message and dialog.message.message:
-                                priority += 1
-                            
-                            targets.append({
-                                'id': user_id,
-                                'username': username,
-                                'priority': priority
-                            })
-                            
-                            # Добавляем в базу
-                            self.db_cursor.execute('''
-                                INSERT INTO targets (user_id, username, priority)
-                                VALUES (?, ?, ?)
-                            ''', (user_id, username, priority))
-                            
-                            self.db_conn.commit()
-                            
-            except Exception as e:
-                logger.error(f"❌ Ошибка поиска целей у аккаунта {account['phone']}: {e}")
-        
-        return targets
-    
-    def show_dashboard(self):
-        """Показать информационную панель"""
-        print("\n" + "="*60)
-        print("                  SnoserTg v3.0")
-        print("           Ультра-агрессивный дестрой бот")
-        print("                   by MrFalid")
-        print("="*60)
-        
-        # Статистика из базы данных
-        self.db_cursor.execute('SELECT COUNT(*) FROM targets WHERE status = "destroyed"')
-        destroyed = self.db_c
-        total_destroyed = self.db_cursor.fetchone()[0]
 
-self.db_cursor.execute('SELECT COUNT(*) FROM targets WHERE status = "active"')
-active_targets = self.db_cursor.fetchone()[0]
+            if not exists:
+                # Определяем приоритет по активности
+                priority = 1
+                if hasattr(dialog.entity, 'status'):
+                    priority += 1
+                if dialog.message and dialog.message.message:
+                    priority += 1
 
-self.db_cursor.execute('SELECT SUM(complaints_sent) FROM targets')
-total_complaints = self.db_cursor.fetchone()[0] or 0
+                targets.append({
+                    'id': user_id,
+                    'username': username,
+                    'priority': priority
+                })
 
-self.db_cursor.execute('SELECT COUNT(*) FROM accounts WHERE banned = FALSE')
-active_accounts = self.db_cursor.fetchone()[0]
+                # Добавляем в базу
+                self.db_cursor.execute('''
+                    INSERT INTO targets (user_id, username, priority)
+                    VALUES (?, ?, ?)
+                ''', (user_id, username, priority))
 
-self.db_cursor.execute('SELECT COUNT(*) FROM accounts WHERE banned = TRUE')
-banned_accounts = self.db_cursor.fetchone()[0]
+                self.db_conn.commit()
 
-print(f"\n📊 СТАТИСТИКА УНИЧТОЖЕНИЯ:")
-print(f" ☠️ Уничтожено аккаунтов: {total_destroyed}")
-print(f" 🎯 Активных целей в базе: {active_targets}")
-print(f" 📨 Всего отправлено жалоб: {total_complaints}")
-print(f" 👥 Рабочих аккаунтов: {active_accounts}")
-print(f" ❌ Забанено аккаунтов: {banned_accounts}")
+        except Exception as e:
+            logger.error(f"❌ Ошибка поиска целей у аккаунта {account['phone']}: {e}")
 
-if self.destruction_stats['last_destroyed']:
-    last_destroyed = (datetime.now() - self.destruction_stats['last_destroyed']).total_seconds()
-    print(f" ⏰ Последнее уничтожение: {last_destroyed/60:.1f} мин назад")
+    return targets
 
-print("\n⚙️ ТЕКУЩИЕ НАСТРОЙКИ:")
+def show_dashboard(self):
+    """Показать информационную панель"""
+    print("\n" + "="*60)
+    print("                  SnoserTg v3.0")
+    print("           Ультра-агрессивный дестрой бот")
+    print("                   by MrFalid")
+    print("="*60)
+
+    # Статистика из базы данных
+    self.db_cursor.execute('SELECT COUNT(*) FROM targets WHERE status = "destroyed"')
+    total_destroyed = self.db_cursor.fetchone()[0]
+
+    self.db_cursor.execute('SELECT COUNT(*) FROM targets WHERE status = "active"')
+    active_targets = self.db_cursor.fetchone()[0]
+
+    self.db_cursor.execute('SELECT SUM(complaints_sent) FROM targets')
+    total_complaints = self.db_cursor.fetchone()[0] or 0
+
+    self.db_cursor.execute('SELECT COUNT(*) FROM accounts WHERE banned = FALSE')
+    active_accounts = self.db_cursor.fetchone()[0]
+
+    self.db_cursor.execute('SELECT COUNT(*) FROM accounts WHERE banned = TRUE')
+    banned_accounts = self.db_cursor.fetchone()[0]
+
+    print(f"\n📊 СТАТИСТИКА УНИЧТОЖЕНИЯ:")
+    print(f" ☠️ Уничтожено аккаунтов: {total_destroyed}")
+    print(f" 🎯 Активных целей в базе: {active_targets}")
+    print(f" 📨 Всего отправлено жалоб: {total_complaints}")
+    print(f" 👥 Рабочих аккаунтов: {active_accounts}")
+    print(f" ❌ Забанено аккаунтов: {banned_accounts}")
+
+    if self.destruction_stats['last_destroyed']:
+        last_destroyed = (datetime.now() - self.destruction_stats['last_destroyed']).total_seconds()
+        print(f" ⏰ Последнее уничтожение: {last_destroyed/60:.1f} мин назад")print("\n⚙️ ТЕКУЩИЕ НАСТРОЙКИ:")
 for key, value in self.config.items():
     if key in ['aggression_level', 'destroy_mode', 'persistent_attack']:
         print(f" {key}: {value}")
@@ -664,825 +661,817 @@ print("7. 🚪 Выход")
 
 choice = input("\nВыберите действие (1-7): ").strip()
 
-if choice == "1":
-await self.single_target_destruction()
-elif choice == "2":
-await self.mass_destruction_mode_menu()
-elif choice == "3":
-await self.account_management_menu()
-elif choice == "4":
-await self.target_management_menu()
-elif choice == "5":
-await self.aggression_settings_menu()
-elif choice == "6":
-self.show_detailed_stats()
-elif choice == "7":
-logger.info("Завершение работы...")
-self.is_running = False
-break
-else:
-print("❌ Неверный выбор!")
+        if choice == "1":
+            await self.single_target_destruction()
+        elif choice == "2":
+            await self.mass_destruction_mode_menu()
+        elif choice == "3":
+            await self.account_management_menu()
+        elif choice == "4":
+            await self.target_management_menu()
+        elif choice == "5":
+            await self.aggression_settings_menu()
+        elif choice == "6":
+            self.show_detailed_stats()
+        elif choice == "7":
+            logger.info("Завершение работы...")
+            self.is_running = False
+            break
+        else:
+            print("❌ Неверный выбор!")
 
 async def single_target_destruction(self):
-"""Уничтожение конкретной цели"""
-print("\n☠️ УНИЧТОЖЕНИЕ КОНКРЕТНОЙ ЦЕЛИ")
-print("="*50)
+    """Уничтожение конкретной цели"""
+    print("\n☠️ УНИЧТОЖЕНИЕ КОНКРЕТНОЙ ЦЕЛИ")
+    print("="*50)
 
-target_input = input("\nВведите username (@username), ID или ссылку: ").strip()
-if not target_input:
-print("❌ Ввод не может быть пустым!")
-return
+    target_input = input("\nВведите username (@username), ID или ссылку: ").strip()
+    if not target_input:
+        print("❌ Ввод не может быть пустым!")
+        return
 
-Проверяем есть ли уже в базе
-if '@' in target_input:
-username = target_input.replace('@', '')
-self.db_cursor.execute(
-'SELECT status FROM targets WHERE username = ?',
-(username,)
-)
-else:
-try:
-user_id = int(target_input)
-self.db_cursor.execute(
-'SELECT status FROM targets WHERE user_id = ?',
-(user_id,)
-)
+    # Проверяем есть ли уже в базе
+    if '@' in target_input:
+        username = target_input.replace('@', '')
+        self.db_cursor.execute(
+            'SELECT status FROM targets WHERE username = ?',
+            (username,)
+        )
+    else:
+        try:
+            user_id = int(target_input)
+            self.db_cursor.execute(
+                'SELECT status FROM targets WHERE user_id = ?',
+                (user_id,)
+            )
+        except:
+            pass
+
+    existing = self.db_cursor.fetchone()
+    if existing:
+        if existing[0] == 'destroyed':
+            print("⚠️ Эта цель уже была уничтожена ранее!")
+            choice = input("Повторить уничтожение? (yes/no): ").strip().lower()
+            if choice != 'yes':
+                return
+
+    # Выбор количества жалоб
+    print("\n💀 ВЫБЕРИТЕ МОЩНОСТЬ АТАКИ:")
+    print("1. 💀 Лёгкая (10-20 тыс жалоб)")
+    print("2. 💀💀 Средняя (30-50 тыс жалоб)")
+    print("3. 💀💀💀 Тяжелая (70-100 тыс жалоб)")
+    print("4. ☠️ АПОКАЛИПСИС (150-200 тыс жалоб)")
+    print("5. 🔥 КАСТОМНЫЙ (свой выбор)")
+
+    power_choice = input("\nВыберите мощность (1-5): ").strip()
+
+    if power_choice == "1":
+        complaints = random.randint(10000, 20000)
+    elif power_choice == "2":
+        complaints = random.randint(30000, 50000)
+    elif power_choice == "3":
+        complaints = random.randint(70000, 100000)
+    elif power_choice == "4":
+        complaints = random.randint(150000, 200000)
+    elif power_choice == "5":
+        try:
+            complaints = int(input("Введите количество жалоб: ").strip())
+            complaints = min(complaints, self.config['max_complaints_per_user'])
+        except:
 except:
-pass
+            print("❌ Неверное число!")
+            return
+    else:
+        print("❌ Неверный выбор!")
+        return
 
-existing = self.db_cursor.fetchone()
-if existing:
-if existing[0] == 'destroyed':
-print("⚠️ Эта цель уже была уничтожена ранее!")
-choice = input("Повторить уничтожение? (yes/no): ").strip().lower()
-if choice != 'yes':
-return
+    # Подтверждение
+    print(f"\n⚠️ ВНИМАНИЕ! Вы собираетесь отправить {complaints} жалоб!")
+    print(" Это гарантированно приведет к бану аккаунта!")
+    confirm = input("\nПодтвердите действие (YES/no): ").strip().upper()
 
-Выбор количества жалоб
-print("\n💀 ВЫБЕРИТЕ МОЩНОСТЬ АТАКИ:")
-print("1. 💀 Лёгкая (10-20 тыс жалоб)")
-print("2. 💀💀 Средняя (30-50 тыс жалоб)")
-print("3. 💀💀💀 Тяжелая (70-100 тыс жалоб)")
-print("4. ☠️ АПОКАЛИПСИС (150-200 тыс жалоб)")
-print("5. 🔥 КАСТОМНЫЙ (свой выбор)")
+    if confirm != 'YES':
+        print("❌ Отменено!")
+        return
 
-power_choice = input("\nВыберите мощность (1-5): ").strip()
+    # Запуск уничтожения
+    print(f"\n🚀 ЗАПУСК ПРОЦЕССА УНИЧТОЖЕНИЯ...")
+    self.is_running = True
 
-if power_choice == "1":
-complaints = random.randint(10000, 20000)
-elif power_choice == "2":
-complaints = random.randint(30000, 50000)
-elif power_choice == "3":
-complaints = random.randint(70000, 100000)
-elif power_choice == "4":
-complaints = random.randint(150000, 200000)
-elif power_choice == "5":
-try:
-complaints = int(input("Введите количество жалоб: ").strip())
-complaints = min(complaints, self.config['max_complaints_per_user'])
-except:
-print("❌ Неверное число!")
-return
-else:
-print("❌ Неверный выбор!")
-return
-
-Подтверждение
-print(f"\n⚠️ ВНИМАНИЕ! Вы собираетесь отправить {complaints} жалоб!")
-print(" Это гарантированно приведет к бану аккаунта!")
-confirm = input("\nПодтвердите действие (YES/no): ").strip().upper()
-
-if confirm != 'YES':
-print("❌ Отменено!")
-return
-
-Запуск уничтожения
-print(f"\n🚀 ЗАПУСК ПРОЦЕССА УНИЧТОЖЕНИЯ...")
-self.is_running = True
-
-try:
-await self.ultra_complaint_attack(target_input, complaints)
-except KeyboardInterrupt:
-print("\n⚠️ Уничтожение прервано пользователем!")
-self.is_running = False
-except Exception as e:
-print(f"❌ Ошибка: {e}")
+    try:
+        await self.ultra_complaint_attack(target_input, complaints)
+    except KeyboardInterrupt:
+        print("\n⚠️ Уничтожение прервано пользователем!")
+        self.is_running = False
+    except Exception as e:
+        print(f"❌ Ошибка: {e}")
 
 async def mass_destruction_mode_menu(self):
-"""Меню режима массового уничтожения"""
-print("\n💀 РЕЖИМ МАССОВОГО УНИЧТОЖЕНИЯ")
-print("="*50)
-print("\n⚠️ ВНИМАНИЕ: Бот будет автоматически искать цели")
-print(" и уничтожать их в фоновом режиме!")
+    """Меню режима массового уничтожения"""
+    print("\n💀 РЕЖИМ МАССОВОГО УНИЧТОЖЕНИЯ")
+    print("="*50)
+    print("\n⚠️ ВНИМАНИЕ: Бот будет автоматически искать цели")
+    print(" и уничтожать их в фоновом режиме!")
 
-confirm = input("\nЗапустить режим массового уничтожения? (YES/no): ").strip().upper()
+    confirm = input("\nЗапустить режим массового уничтожения? (YES/no): ").strip().upper()
 
-if confirm == 'YES':
-self.is_running = True
-print("\n🚀 Запуск массового уничтожения...")
-print("📌 Для остановки нажмите Ctrl+C")
+    if confirm == 'YES':
+        self.is_running = True
+        print("\n🚀 Запуск массового уничтожения...")
+        print("📌 Для остановки нажмите Ctrl+C")
 
-try:
-await self.mass_destruction_mode()
-except KeyboardInterrupt:
-print("\n⚠️ Режим массового уничтожения остановлен!")
-self.is_running = False
-else:
-print("❌ Отменено!")
+        try:
+            await self.mass_destruction_mode()
+        except KeyboardInterrupt:
+            print("\n⚠️ Режим массового уничтожения остановлен!")
+            self.is_running = False
+    else:
+        print("❌ Отменено!")
 
 async def account_management_menu(self):
-"""Меню управления аккаунтами"""
-while True:
-print("\n👥 УПРАВЛЕНИЕ АККАУНТАМИ")
-print("="*50)
+    """Меню управления аккаунтами"""
+    while True:
+        print("\n👥 УПРАВЛЕНИЕ АККАУНТАМИ")
+        print("="*50)
 
-Показываем список аккаунтов
-self.db_cursor.execute('''
-SELECT id, phone, status, complaints_count, banned
-FROM accounts
-ORDER BY last_used DESC
-LIMIT 20
-''')
-accounts = self.db_cursor.fetchall()
+        # Показываем список аккаунтов
+        self.db_cursor.execute('''
+            SELECT id, phone, status, complaints_count, banned
+            FROM accounts
+            ORDER BY last_used DESC
+            LIMIT 20
+        ''')
+        accounts = self.db_cursor.fetchall()
 
-print(f"\n📋 Всего аккаунтов в базе: {len(accounts)}")
-print("\nСписок аккаунтов:")
-for acc in accounts:
-status = "☠️ ЗАБАНЕН" if acc[4] else "✅ АКТИВЕН"
-print(f" {acc[0]}. {acc[1]} - {status} - {acc[3]} жалоб")
+        print(f"\n📋 Всего аккаунтов в базе: {len(accounts)}")
+        print("\nСписок аккаунтов:")
+        for acc in accounts:
+            status = "☠️ ЗАБАНЕН" if acc[4] else "✅ АКТИВЕН"
+            print(f" {acc[0]}. {acc[1]} - {status} - {acc[3]} жалоб")
 
-print("\n1. ➕ Добавить новый аккаунт")
-print("2. 🔄 Перезагрузить все аккаунты")
-print("3. 🗑️ Удалить аккаунт")
-print("4. ↩️ Назад")
+        print("\n1. ➕ Добавить новый аккаунт")
+        print("2. 🔄 Перезагрузить все аккаунты")
+        print("3. 🗑️ Удалить аккаунт")
+        print("4. ↩️ Назад")
 
-choice = input("\nВыберите действие (1-4): ").strip()
+        choice = input("\nВыберите действие (1-4): ").strip()
 
-if choice == "1":
-await self.add_account_menu()
-elif choice == "2":
-await self.reload_accounts()
-elif choice == "3":
-await self.delete_account_menu()
-elif choice == "4":
-break
-else:
-print("❌ Неверный выбор!")
+        if choice == "1":
+            await self.add_account_menu()
+        elif choice == "2":
+            await self.reload_accounts()
+        elif choice == "3":
+            await self.delete_account_menu()
+        elif choice == "4":
+            break
+        else:
+            print("❌ Неверный выбор!")
 
 async def add_account_menu(self):
-"""Меню добавления нового аккаунта"""
-print("\n➕ ДОБАВЛЕНИЕ НОВОГО АККАУНТА")
-print("="*50)
+    """Меню добавления нового аккаунта"""
+    print("\n➕ ДОБАВЛЕНИЕ НОВОГО АККАУНТА")
+    print("="*50)
+    phone = input("\nВведите номер телефона (в формате +79991234567): ").strip()
+    if not phone.startswith('+'):
+        phone = '+' + phone
 
-phone = input("\nВведите номер телефона (в формате +79991234567): ").strip()
-if not phone.startswith('+'):
-phone = '+' + phone
+    use_default_api = input("Использовать стандартные API ключи? (yes/NO): ").strip().lower()
 
-use_default_api = input("Использовать стандартные API ключи? (yes/NO): ").strip().lower()
+    if use_default_api == 'no':
+        api_id = input("Введите API ID: ").strip()
+        api_hash = input("Введите API Hash: ").strip()
 
-if use_default_api == 'no':
-api_id = input("Введите API ID: ").strip()
-api_hash = input("Введите API Hash: ").strip()
+        if not api_id or not api_hash:
+            print("⚠️ Используются стандартные ключи")
+            api_id, api_hash = DEFAULT_API_ID, DEFAULT_API_HASH
+        else:
+            api_id = int(api_id)
+    else:
+        api_id, api_hash = DEFAULT_API_ID, DEFAULT_API_HASH
 
-if not api_id or not api_hash:
-print("⚠️ Используются стандартные ключи")
-api_id, api_hash = DEFAULT_API_ID, DEFAULT_API_HASH
-else:
-api_id = int(api_id)
-else:
-api_id, api_hash = DEFAULT_API_ID, DEFAULT_API_HASH
+    print(f"\nAPI ID: {api_id}")
+    print(f"API Hash: {api_hash[:10]}...")
 
-print(f"\nAPI ID: {api_id}")
-print(f"API Hash: {api_hash[:10]}...")
+    confirm = input("\nДобавить этот аккаунт? (yes/no): ").strip().lower()
 
-confirm = input("\nДобавить этот аккаунт? (yes/no): ").strip().lower()
+    if confirm == 'yes':
+        success = await self.add_account(phone, api_id, api_hash)
+        if success:
+            print("✅ Аккаунт успешно добавлен!")
 
-if confirm == 'yes':
-success = await self.add_account(phone, api_id, api_hash)
-if success:
-print("✅ Аккаунт успешно добавлен!")
-
-Перезагружаем аккаунты
-await self.load_accounts()
-else:
-print("❌ Не удалось добавить аккаунт!")
-else:
-print("❌ Отменено!")
+            # Перезагружаем аккаунты
+            await self.load_accounts()
+        else:
+            print("❌ Не удалось добавить аккаунт!")
+    else:
+        print("❌ Отменено!")
 
 async def reload_accounts(self):
-"""Перезагрузка всех аккаунтов"""
-print("\n🔄 ПЕРЕЗАГРУЗКА АККАУНТОВ")
+    """Перезагрузка всех аккаунтов"""
+    print("\n🔄 ПЕРЕЗАГРУЗКА АККАУНТОВ")
 
-Отключаем все текущие клиенты
-for account in self.active_accounts:
-try:
-await account['client'].disconnect()
-except:
-pass
+    # Отключаем все текущие клиенты
+    for account in self.active_accounts:
+        try:
+            await account['client'].disconnect()
+        except:
+            pass
 
-self.active_accounts.clear()
+    self.active_accounts.clear()
 
-Загружаем заново
-await self.load_accounts()
+    # Загружаем заново
+    await self.load_accounts()
 
-print(f"✅ Перезагружено {len(self.active_accounts)} аккаунтов")
+    print(f"✅ Перезагружено {len(self.active_accounts)} аккаунтов")
 
 async def delete_account_menu(self):
-"""Удаление аккаунта"""
-acc_id = input("\nВведите ID аккаунта для удаления: ").strip()
+    """Удаление аккаунта"""
+    acc_id = input("\nВведите ID аккаунта для удаления: ").strip()
 
-try:
-acc_id = int(acc_id)
+    try:
+        acc_id = int(acc_id)
 
-Проверяем существование
-self.db_cursor.execute('SELECT phone FROM accounts WHERE id = ?', (acc_id,))
-account = self.db_cursor.fetchone()
+        # Проверяем существование
+        self.db_cursor.execute('SELECT phone FROM accounts WHERE id = ?', (acc_id,))
+        account = self.db_cursor.fetchone()
 
-if not account:
-print("❌ Аккаунт не найден!")
-return
+        if not account:
+        print("❌ Аккаунт не найден!")
+        return
 
-confirm = input(f"Удалить аккаунт {account[0]}? (yes/no): ").strip().lower()
+    confirm = input(f"Удалить аккаунт {account[0]}? (yes/no): ").strip().lower()
 
-if confirm == 'yes':
+    if confirm == 'yes':
+        # Удаляем из базы
+        self.db_cursor.execute('DELETE FROM accounts WHERE id = ?', (acc_id,))
+        self.db_conn.commit()
 
-Удаляем из базы
-self.db_cursor.execute('DELETE FROM accounts WHERE id = ?', (acc_id,))
-self.db_conn.commit()
+        # Удаляем из активных если там есть
+        for acc in self.active_accounts[:]:
+            if acc['id'] == acc_id:
+                try:
+                    await acc['client'].disconnect()
+                except:
+                    pass
+                self.active_accounts.remove(acc)
 
-Удаляем из активных если там есть
-for acc in self.active_accounts[:]:
-if acc['id'] == acc_id:
-try:
-await acc['client'].disconnect()
-except:
-pass
-self.active_accounts.remove(acc)
-
-print("✅ Аккаунт удален!")
-else:
-print("❌ Отменено!")
+        print("✅ Аккаунт удален!")
+    else:
+        print("❌ Отменено!")
 
 except ValueError:
-print("❌ Неверный ID!")
+    print("❌ Неверный ID!")
 
 async def target_management_menu(self):
-"""Меню управления целями"""
-while True:
-print("\n🎯 УПРАВЛЕНИЕ ЦЕЛЯМИ")
-print("="*50)
+    """Меню управления целями"""
+    while True:
+        print("\n🎯 УПРАВЛЕНИЕ ЦЕЛЯМИ")
+        print("="*50)
 
-Показываем статистику по целям
-self.db_cursor.execute('SELECT status, COUNT(*) FROM targets GROUP BY status')
-status_stats = self.db_cursor.fetchall()
+        # Показываем статистику по целям
+        self.db_cursor.execute('SELECT status, COUNT(*) FROM targets GROUP BY status')
+        status_stats = self.db_cursor.fetchall()
 
-for status, count in status_stats:
-status_text = {
-'active': 'АКТИВНЫЕ',
-'destroyed': 'УНИЧТОЖЕННЫЕ',
-'pending': 'В ОЖИДАНИИ'
-}.get(status, status)
-print(f" {status_text}: {count}")
+        for status, count in status_stats:
+            status_text = {
+                'active': 'АКТИВНЫЕ',
+                'destroyed': 'УНИЧТОЖЕННЫЕ',
+                'pending': 'В ОЖИДАНИИ'
+            }.get(status, status)
+            print(f" {status_text}: {count}")
 
-print("\n1. 📋 Показать все цели")
-print("2. 🎯 Добавить цель вручную")
-print("3. 🗑️ Очистить уничтоженные цели")
-print("4. ⚡ Массовое добавление из чата")
-print("5. ↩️ Назад")
+        print("\n1. 📋 Показать все цели")
+        print("2. 🎯 Добавить цель вручную")
+        print("3. 🗑️ Очистить уничтоженные цели")
+        print("4. ⚡ Массовое добавление из чата")
+        print("5. ↩️ Назад")
 
-choice = input("\nВыберите действие (1-5): ").strip()
+        choice = input("\nВыберите действие (1-5): ").strip()
 
-if choice == "1":
-self.show_all_targets()
-elif choice == "2":
-await self.add_target_manually()
-elif choice == "3":
-self.clear_destroyed_targets()
-elif choice == "4":
-await self.bulk_add_from_chat()
-elif choice == "5":
-break
-else:
-print("❌ Неверный выбор!")
+        if choice == "1":
+            self.show_all_targets()
+        elif choice == "2":
+            await self.add_target_manually()
+        elif choice == "3":
+            self.clear_destroyed_targets()
+        elif choice == "4":
+            await self.bulk_add_from_chat()
+        elif choice == "5":
+            break
+        else:
+            print("❌ Неверный выбор!")
 
 async def add_target_manually(self):
-"""Ручное добавление цели"""
-print("\n🎯 РУЧНОЕ ДОБАВЛЕНИЕ ЦЕЛИ")
+    """Ручное добавление цели"""
+    print("\n🎯 РУЧНОЕ ДОБАВЛЕНИЕ ЦЕЛИ")
 
-target_input = input("\nВведите username (@username) или ID: ").strip()
-if not target_input:
-print("❌ Ввод не может быть пустым!")
-return
+    target_input = input("\nВведите username (@username) или ID: ").strip()
+    if not target_input:
+        print("❌ Ввод не может быть пустым!")
+        return
 
-try:
+    try:
+        # Пытаемся получить информацию о цели через первый аккаунт
+        target_user = await self.get_user_by_input(target_input)
 
-Пытаемся получить информацию о цели через первый аккаунт
-target_user = await self.get_user_by_input(target_input)
+        if not target_user:
+            print("❌ Цель не найдена!")
+            return
 
-if not target_user:
-print("❌ Цель не найдена!")
-return
+        # Добавляем в базу
+        username = target_input.replace('@', '') if '@' in target_input else None
 
-Добавляем в базу
-username = target_input.replace('@', '') if '@' in target_input else None
+        self.db_cursor.execute('''
+            INSERT OR REPLACE INTO targets (user_id, username, status)
+            VALUES (?, ?, 'active')
+        ''', (target_user.user_id, username))
 
-self.db_cursor.execute('''
-INSERT OR REPLACE INTO targets (user_id, username, status)
-VALUES (?, ?, 'active')
-''', (target_user.user_id, username))
+        self.db_conn.commit()
 
-self.db_conn.commit()
+        print(f"✅ Цель добавлена в базу (ID: {target_user.user_id})")
 
-print(f"✅ Цель добавлена в базу (ID: {target_user.user_id})")
-
-except Exception as e:
-print(f"❌ Ошибка добавления цели: {e}")
+    except Exception as e:
+        print(f"❌ Ошибка добавления цели: {e}")
 
 def show_all_targets(self):
-"""Показать все цели"""
-print("\n📋 СПИСОК ВСЕХ ЦЕЛЕЙ")
-print("="*50)
+    """Показать все цели"""
+    print("\n📋 СПИСОК ВСЕХ ЦЕЛЕЙ")
+    print("="*50)
 
-self.db_cursor.execute('''
-SELECT id, username, user_id, status, complaints_sent,
-datetime(added_at), datetime(destruction_time)
-FROM targets
-ORDER BY added_at DESC
-LIMIT 50
-''')
+    self.db_cursor.execute('''
+        SELECT id, username, user_id, status, complaints_sent,
+        datetime(added_at), datetime(destruction_time)
+        FROM targets
+        ORDER BY added_at DESC
+        LIMIT 50
+    ''')
 
 targets = self.db_cursor.fetchall()
 
-if not targets:
-print(" Нет сохраненных целей")
-return
+    if not targets:
+        print(" Нет сохраненных целей")
+        return
 
-for target in targets:
-status_icon = "☠️" if target[3] == 'destroyed' else "🎯"
-print(f"\n{status_icon} ID: {target[0]} | Username: @{target[1] or 'N/A'}")
-print(f" User ID: {target[2]} | Статус: {target[3]}")
-print(f" Жалоб отправлено: {target[4]} | Добавлен: {target[5]}")
+    for target in targets:
+        status_icon = "☠️" if target[3] == 'destroyed' else "🎯"
+        print(f"\n{status_icon} ID: {target[0]} | Username: @{target[1] or 'N/A'}")
+        print(f" User ID: {target[2]} | Статус: {target[3]}")
+        print(f" Жалоб отправлено: {target[4]} | Добавлен: {target[5]}")
 
-if target[6]:
-print(f" Уничтожен: {target[6]}")
+        if target[6]:
+            print(f" Уничтожен: {target[6]}")
 
 def clear_destroyed_targets(self):
-"""Очистка уничтоженных целей"""
-confirm = input("\nУдалить все уничтоженные цели из базы? (yes/no): ").strip().lower()
+    """Очистка уничтоженных целей"""
+    confirm = input("\nУдалить все уничтоженные цели из базы? (yes/no): ").strip().lower()
 
-if confirm == 'yes':
-self.db_cursor.execute('DELETE FROM targets WHERE status = "destroyed"')
-deleted_count = self.db_cursor.rowcount
+    if confirm == 'yes':
+        self.db_cursor.execute('DELETE FROM targets WHERE status = "destroyed"')
+        deleted_count = self.db_cursor.rowcount
 
-self.db_conn.commit()
+        self.db_conn.commit()
 
-print(f"✅ Удалено {deleted_count} уничтоженных целей")
-else:
-print("❌ Отменено!")
+        print(f"✅ Удалено {deleted_count} уничтоженных целей")
+    else:
+        print("❌ Отменено!")
 
 async def bulk_add_from_chat(self):
-"""Массовое добавление целей из чата"""
-if not self.active_accounts:
-print("❌ Нет активных аккаунтов!")
-return
+    """Массовое добавление целей из чата"""
+    if not self.active_accounts:
+        print("❌ Нет активных аккаунтов!")
+        return
 
-chat_link = input("\nВведите ссылку на чат (@chatname или t.me/chatname): ").strip()
-limit = input("Сколько пользователей собрать? (по умолчанию 100): ").strip()
+    chat_link = input("\nВведите ссылку на чат (@chatname или t.me/chatname): ").strip()
+    limit = input("Сколько пользователей собрать? (по умолчанию 100): ").strip()
 
-try:
-limit = int(limit) if limit.isdigit() else 100
+    try:
+        limit = int(limit) if limit.isdigit() else 100
 
-client = self.active_accounts[0]['client']
+        client = self.active_accounts[0]['client']
 
-print(f"\n🔍 Сбор пользователей из чата {chat_link}...")
+        print(f"\n🔍 Сбор пользователей из чата {chat_link}...")
 
-try:
-chat = await client.get_entity(chat_link)
-participants = await client.get_participants(chat, limit=limit)
+        try:
+            chat = await client.get_entity(chat_link)
+            participants = await client.get_participants(chat, limit=limit)
 
-added_count = 0
-for user in participants:
-if user.bot or user.deleted or not hasattr(user, 'username') or not user.username:
-continue
+            added_count = 0
+            for user in participants:
+                if user.bot or user.deleted or not hasattr(user, 'username') or not user.username:
+                    continue
 
-Добавляем в базу
-self.db_cursor.execute('''
-INSERT OR IGNORE INTO targets (user_id, username, status)
-VALUES (?, ?, 'active')
-''', (user.id, user.username))
+                # Добавляем в базу
+self.db_cursor.execute('''INSERT OR IGNORE INTO targets (user_id, username, status)
+                    VALUES (?, ?, 'active')
+                ''', (user.id, user.username))
 
-added_count += 1
+                added_count += 1
 
-self.db_conn.commit()
+            self.db_conn.commit()
 
-print(f"✅ Добавлено {added_count} новых целей в базу!")
+            print(f"✅ Добавлено {added_count} новых целей в базу!")
 
-except Exception as e:
-print(f"❌ Ошибка сбора пользователей: {e}")
+        except Exception as e:
+            print(f"❌ Ошибка сбора пользователей: {e}")
 
-except ValueError:
-print("❌ Неверный лимит!")
+    except ValueError:
+        print("❌ Неверный лимит!")
 
 async def aggression_settings_menu(self):
-"""Меню настроек агрессии"""
-while True:
-print("\n⚙️ НАСТРОЙКИ АГРЕССИИ")
-print("="*50)
+    """Меню настроек агрессии"""
+    while True:
+        print("\n⚙️ НАСТРОЙКИ АГРЕССИИ")
+        print("="*50)
 
-print(f"\nТекущий уровень: {self.config['aggression_level'].upper()}")
+        print(f"\nТекущий уровень: {self.config['aggression_level'].upper()}")
 
-Описание уровней
-levels = {
-'low': '🟢 Минимальный риск, медленная работа',
-'medium': '🟡 Умеренный риск, средняя скорость',
-'high': '🟠 Высокий риск, быстрая работа',
-'extreme': '🔴 Максимальный риск, гарантированный бан'
-}
+        # Описание уровней
+        levels = {
+            'low': '🟢 Минимальный риск, медленная работа',
+            'medium': '🟡 Умеренный риск, средняя скорость',
+            'high': '🟠 Высокий риск, быстрая работа',
+            'extreme': '🔴 Максимальный риск, гарантированный бан'
+        }
 
-for level, desc in levels.items():
-print(f" {level}: {desc}")
+        for level, desc in levels.items():
+            print(f" {level}: {desc}")
 
-print("\nНастройки:")
-for key in ['destroy_mode', 'persistent_attack', 'bypass_limits']:
-status = "✅ ВКЛ" if self.config[key] else "❌ ВЫКЛ"
-print(f" {key}: {status}")
+        print("\nНастройки:")
+        for key in ['destroy_mode', 'persistent_attack', 'bypass_limits']:
+            status = "✅ ВКЛ" if self.config[key] else "❌ ВЫКЛ"
+            print(f" {key}: {status}")
 
-print("\n1. 📈 Изменить уровень агрессии")
-print("2. ⚙️ Переключить режимы")
-print("3. 💾 Сохранить настройки")
-print("4. ↩️ Назад")
+        print("\n1. 📈 Изменить уровень агрессии")
+        print("2. ⚙️ Переключить режимы")
+        print("3. 💾 Сохранить настройки")
+        print("4. ↩️ Назад")
 
-choice = input("\nВыберите действие (1-4): ").strip()
+        choice = input("\nВыберите действие (1-4): ").strip()
 
-if choice == "1":
-await self.change_aggression_level()
-elif choice == "2":
-await self.toggle_modes()
-elif choice == "3":
-self.save_config()
-elif choice == "4":
-break
-else:
-print("❌ Неверный выбор!")
+        if choice == "1":
+            await self.change_aggression_level()
+        elif choice == "2":
+            await self.toggle_modes()
+        elif choice == "3":
+            self.save_config()
+        elif choice == "4":
+            break
+        else:
+            print("❌ Неверный выбор!")
 
 async def change_aggression_level(self):
-"""Изменение уровня агрессии"""
-print("\n📈 ВЫБЕРИТЕ УРОВЕНЬ АГРЕССИИ:")
+    """Изменение уровня агрессии"""
+    print("\n📈 ВЫБЕРИТЕ УРОВЕНЬ АГРЕССИИ:")
 
-levels = [
-('low', '🟢 Минимальный', '5000', '10', '1'),
-('medium', '🟡 Умеренный', '20000', '30', '2'),
-('high', '🟠 Высокий', '50000', '50', '3'),
-('extreme', '🔴 Максимальный', '200000', '100', '5')
-]
+    levels = [
+        ('low', '🟢 Минимальный', '5000', '10', '1'),
+        ('medium', '🟡 Умеренный', '20000', '30', '2'),
+        ('high', '🟠 Высокий', '50000', '50', '3'),
+        ('extreme', '🔴 Максимальный', '200000', '100', '5')
+    ]
 
-for level, name, max_complaints, concurrent_tasks, accounts_per_target in levels:
-current = " ← ТЕКУЩИЙ" if level == self.config['aggression_level'] else ""
-print(f"{level[0]}. {name}: {max_complaints} макс жалоб, "
-f"{concurrent_tasks} потоков, {accounts_per_target} аккаунтов{current}")
+    for level, name, max_complaints, concurrent_tasks, accounts_per_target in levels:
+        current = " ← ТЕКУЩИЙ" if level == self.config['aggression_level'] else ""
+        print(f"{level[0]}. {name}: {max_complaints} макс жалоб, "
+              f"{concurrent_tasks} потоков, {accounts_per_target} аккаунтов{current}")
 
-choice = input("\nВыберите уровень (l/m/h/e): ").strip().lower()
+    choice = input("\nВыберите уровень (l/m/h/e): ").strip().lower()
 
-level_map = {'l': 'low', 'm': 'medium', 'h': 'high', 'e': 'extreme'}
+    level_map = {'l': 'low', 'm': 'medium', 'h': 'high', 'e': 'extreme'}
 
-if choice in level_map:
-new_level = level_map[choice]
+    if choice in level_map:
+        new_level = level_map[choice]
 
-Обновляем конфигурацию в зависимости от уровня
-if new_level == 'low':
-self.config.update({
-'max_complaints_per_user': 5000,
-'max_concurrent_tasks': 10,
-'accounts_per_target': 1,
-'aggression_level': 'low'
-})
-elif new_level == 'medium':
-self.config.update({
+        # Обновляем конфигурацию в зависимости от уровня
+        if new_level == 'low':
+            self.config.update({
+                'max_complaints_per_user': 5000,
+                'max_concurrent_tasks': 10,
+                'accounts_per_target': 1,
+                'aggression_level': 'low'
+            })
+        elif new_level == 'medium':
+            self.config.update({
 'max_complaints_per_user': 20000,
-'max_concurrent_tasks': 30,
-'accounts_per_target': 2,
-'aggression_level': 'medium'
-})
-elif new_level == 'high':
-self.config.update({
-'max_complaints_per_user': 50000,
-'max_concurrent_tasks': 50,
-'accounts_per_target': 3,
-'aggression_level': 'high'
-})
-elif new_level == 'extreme':
-self.config.update({
-'max_complaints_per_user': 200000,
-'max_concurrent_tasks': 100,
-'accounts_per_target': 5,
-'aggression_level': 'extreme',
-'destroy_mode': True,
-'persistent_attack': True,
-'bypass_limits': True
-})
+                'max_concurrent_tasks': 30,
+                'accounts_per_target': 2,
+                'aggression_level': 'medium'
+            })
+        elif new_level == 'high':
+            self.config.update({
+                'max_complaints_per_user': 50000,
+                'max_concurrent_tasks': 50,
+                'accounts_per_target': 3,
+                'aggression_level': 'high'
+            })
+        elif new_level == 'extreme':
+            self.config.update({
+                'max_complaints_per_user': 200000,
+                'max_concurrent_tasks': 100,
+                'accounts_per_target': 5,
+                'aggression_level': 'extreme',
+                'destroy_mode': True,
+                'persistent_attack': True,
+                'bypass_limits': True
+            })
 
-print(f"✅ Уровень агрессии изменен на: {new_level.upper()}")
-else:
-print("❌ Неверный выбор!")
+        print(f"✅ Уровень агрессии изменен на: {new_level.upper()}")
+    else:
+        print("❌ Неверный выбор!")
 
 async def toggle_modes(self):
-"""Переключение режимов"""
-print("\n⚙️ ПЕРЕКЛЮЧЕНИЕ РЕЖИМОВ")
+    """Переключение режимов"""
+    print("\n⚙️ ПЕРЕКЛЮЧЕНИЕ РЕЖИМОВ")
 
-modes = [
-('destroy_mode', 'Режим уничтожения', 'Гарантированный бан'),
-('persistent_attack', 'Непрерывная атака', 'Атака до результата'),
-('bypass_limits', 'Обход лимитов', 'Обход ограничений Telegram'),
-('auto_rotate_accounts', 'Ротация аккаунтов', 'Автопереключение'),
-('smart_targeting', 'Умный подбор целей', 'Автовыбор активных целей')
-]
+    modes = [
+        ('destroy_mode', 'Режим уничтожения', 'Гарантированный бан'),
+        ('persistent_attack', 'Непрерывная атака', 'Атака до результата'),
+        ('bypass_limits', 'Обход лимитов', 'Обход ограничений Telegram'),
+        ('auto_rotate_accounts', 'Ротация аккаунтов', 'Автопереключение'),
+        ('smart_targeting', 'Умный подбор целей', 'Автовыбор активных целей')
+    ]
 
-for i, (key, name, desc) in enumerate(modes, 1):
-status = "✅ ВКЛ" if self.config[key] else "❌ ВЫКЛ"
-print(f"{i}. {name}: {status}")
-print(f" {desc}")
+    for i, (key, name, desc) in enumerate(modes, 1):
+        status = "✅ ВКЛ" if self.config[key] else "❌ ВЫКЛ"
+        print(f"{i}. {name}: {status}")
+        print(f" {desc}")
 
-try:
-choice = int(input("\nВыберите режим для переключения (1-5): ").strip()) - 1
+    try:
+        choice = int(input("\nВыберите режим для переключения (1-5): ").strip()) - 1
 
-if 0 <= choice < len(modes):
-key, name, _ = modes[choice]
-self.config[key] = not self.config[key]
+        if 0 <= choice < len(modes):
+            key, name, _ = modes[choice]
+            self.config[key] = not self.config[key]
 
-status = "ВКЛЮЧЕН" if self.config[key] else "ВЫКЛЮЧЕН"
-print(f"✅ {name} {status}!")
-else:
-print("❌ Неверный выбор!")
-
-except ValueError:
-print("❌ Неверный ввод!")
+            status = "ВКЛЮЧЕН" if self.config[key] else "ВЫКЛЮЧЕН"
+            print(f"✅ {name} {status}!")
+        else:
+            print("❌ Неверный выбор!")
+    except ValueError:
+        print("❌ Неверный ввод!")
 
 def save_config(self):
-"""Сохранение конфигурации"""
-try:
-with open('snoser_config.json', 'w', encoding='utf-8') as f:
-json.dump(self.config, f, ensure_ascii=False, indent=2)
+    """Сохранение конфигурации"""
+    try:
+        with open('snoser_config.json', 'w', encoding='utf-8') as f:
+            json.dump(self.config, f, ensure_ascii=False, indent=2)
 
-print("✅ Конфигурация сохранена в snoser_config.json")
+        print("✅ Конфигурация сохранена в snoser_config.json")
 
-except Exception as e:
-print(f"❌ Ошибка сохранения: {e}")
+    except Exception as e:
+        print(f"❌ Ошибка сохранения: {e}")
 
 def load_config(self):
-"""Загрузка конфигурации"""
-try:
-if os.path.exists('snoser_config.json'):
-with open('snoser_config.json', 'r', encoding='utf-8') as f:
-loaded_config = json.load(f)
+    """Загрузка конфигурации"""
+    try:
+        if os.path.exists('snoser_config.json'):
+            with open('snoser_config.json', 'r', encoding='utf-8') as f:
+                loaded_config = json.load(f)
 
-Обновляем только существующие ключи
-for key in self.config:
-if key in loaded_config:
-self.config[key] = loaded_config[key]
+            # Обновляем только существующие ключи
+            for key in self.config:
+                if key in loaded_config:
+                    self.config[key] = loaded_config[key]
 
-print("✅ Конфигурация загружена из snoser_config.json")
+            print("✅ Конфигурация загружена из snoser_config.json")
 
-except Exception as e:
-print(f"⚠️ Не удалось загрузить конфигурацию: {e}")
+    except Exception as e:
+        print(f"⚠️ Не удалось загрузить конфигурацию: {e}")
 
 def show_detailed_stats(self):
-"""Показать детальную статистику"""
-print("\n📊 ДЕТАЛЬНАЯ СТАТИСТИКА")
-print("="*50)
+    """Показать детальную статистику"""
+    print("\n📊 ДЕТАЛЬНАЯ СТАТИСТИКА")
+    print("="*50)
 
-Статистика по аккаунтам
-self.db_cursor.execute('''
-SELECT
-COUNT(*) as total,
-SUM(CASE WHEN banned THEN 1 ELSE 0 END) as banned,
-SUM(complaints_count) as total_complaints,
-AVG(complaints_count) as avg_per_account
-FROM accounts
-''')
+    # Статистика по аккаунтам
+    self.db_cursor.execute('''
+        SELECT
+        COUNT(*) as total,
+        SUM(CASE WHEN banned THEN 1 ELSE 0 END) as banned,
+        SUM(complaints_count) as total_complaints,
+        AVG(complaints_count) as avg_per_account
+        FROM accounts
+    ''')
 
-acc_stats = self.db_cursor.fetchone()
+    acc_stats = self.db_cursor.fetchone()
 
-Статистика по целям
-self.db_cursor.execute('''
-SELECT
-COUNT(*) as total_targets,
-SUM(complaints_sent) as total_target_complaints,
-AVG(complaints_sent) as avg_per_target,
-SUM(CASE WHEN status = 'destroyed' THEN 1 ELSE 0 END) as destroyed
-FROM targets
-''')
+    # Статистика по целям
+    self.db_cursor.execute('''
+        SELECT
+        COUNT(*) as total_targets,
+        SUM(complaints_sent) as total_target_complaints,
+        AVG(complaints_sent) as avg_per_target,
+        SUM(CASE WHEN status = 'destroyed' THEN 1 ELSE 0 END) as destroyed
+        FROM targets
+    ''')
 
-target_stats = self.db_cursor.fetchone()
-self.db_cursor.execute('''
-SELECT
-COUNT(*) as total_attacks,
-SUM(complaints_sent) as log_complaints,
-SUM(CASE WHEN success THEN 1 ELSE 0 END) as successful_attacks,
-AVG(complaints_sent) as avg_complaints_per_attack
-FROM attack_logs
-''')
-
+    target_stats = self.db_cursor.fetchone()
+    self.db_cursor.execute('''
+        SELECT
+        COUNT(*) as total_attacks,
+        SUM(complaints_sent) as log_complaints,
+        SUM(CASE WHEN success THEN 1 ELSE 0 END) as successful_attacks,
+        AVG(complaints_sent) as avg_complaints_per_attack
+        FROM attack_logs
+    ''')
 log_stats = self.db_cursor.fetchone()
 
-print("\n👥 СТАТИСТИКА АККАУНТОВ:")
-print(f" Всего аккаунтов в базе: {acc_stats[0]}")
-print(f" Забанено аккаунтов: {acc_stats[1]}")
-print(f" Всего жалоб отправлено всеми аккаунтами: {acc_stats[2] or 0}")
-print(f" Среднее жалоб на аккаунт: {acc_stats[3]:.0f}")
+    print("\n👥 СТАТИСТИКА АККАУНТОВ:")
+    print(f" Всего аккаунтов в базе: {acc_stats[0]}")
+    print(f" Забанено аккаунтов: {acc_stats[1]}")
+    print(f" Всего жалоб отправлено всеми аккаунтами: {acc_stats[2] or 0}")
+    print(f" Среднее жалоб на аккаунт: {acc_stats[3]:.0f}")
 
-print("\n🎯 СТАТИСТИКА ЦЕЛЕЙ:")
-print(f" Всего целей в базе: {target_stats[0]}")
-print(f" Уничтожено целей: {target_stats[3]}")
-print(f" Всего жалоб на все цели: {target_stats[1] or 0}")
-print(f" Среднее жалоб на цель: {target_stats[2]:.0f}")
+    print("\n🎯 СТАТИСТИКА ЦЕЛЕЙ:")
+    print(f" Всего целей в базе: {target_stats[0]}")
+    print(f" Уничтожено целей: {target_stats[3]}")
+    print(f" Всего жалоб на все цели: {target_stats[1] or 0}")
+    print(f" Среднее жалоб на цель: {target_stats[2]:.0f}")
 
-print("\n📨 СТАТИСТИКА АТАК:")
-print(f" Всего атак залогировано: {log_stats[0]}")
-print(f" Успешных атак: {log_stats[2]}")
-print(f" Процент успеха: {log_stats[2]/log_stats[0]*100:.1f}%" if log_stats[0] > 0 else "N/A")
-print(f" Среднее жалоб за атаку: {log_stats[3]:.0f}")
+    print("\n📨 СТАТИСТИКА АТАК:")
+    print(f" Всего атак залогировано: {log_stats[0]}")
+    print(f" Успешных атак: {log_stats[2]}")
+    print(f" Процент успеха: {log_stats[2]/log_stats[0]*100:.1f}%" if log_stats[0] > 0 else "N/A")
+    print(f" Среднее жалоб за атаку: {log_stats[3]:.0f}")
 
-Самые активные аккаунты
-print("\n🏆 ТОП-5 АККАУНТОВ ПО ЖАЛОБАМ:")
-self.db_cursor.execute('''
-SELECT phone, complaints_count
-FROM accounts
-WHERE banned = FALSE
-ORDER BY complaints_count DESC
-LIMIT 5
-''')
+    # Самые активные аккаунты
+    print("\n🏆 ТОП-5 АККАУНТОВ ПО ЖАЛОБАМ:")
+    self.db_cursor.execute('''
+        SELECT phone, complaints_count
+        FROM accounts
+        WHERE banned = FALSE
+        ORDER BY complaints_count DESC
+        LIMIT 5
+    ''')
 
-top_accounts = self.db_cursor.fetchall()
-for i, (phone, count) in enumerate(top_accounts, 1):
-print(f" {i}. {phone}: {count} жалоб")
+    top_accounts = self.db_cursor.fetchall()
+    for i, (phone, count) in enumerate(top_accounts, 1):
+        print(f" {i}. {phone}: {count} жалоб")
 
-Последние уничтоженные цели
-print("\n🕒 ПОСЛЕДНИЕ 5 УНИЧТОЖЕННЫХ ЦЕЛЕЙ:")
-self.db_cursor.execute('''
-SELECT username, complaints_sent, destruction_time
-FROM targets
-WHERE status = 'destroyed'
-ORDER BY destruction_time DESC
-LIMIT 5
-''')
+    # Последние уничтоженные цели
+    print("\n🕒 ПОСЛЕДНИЕ 5 УНИЧТОЖЕННЫХ ЦЕЛЕЙ:")
+    self.db_cursor.execute('''
+        SELECT username, complaints_sent, destruction_time
+        FROM targets
+        WHERE status = 'destroyed'
+        ORDER BY destruction_time DESC
+        LIMIT 5
+    ''')
 
-recent_targets = self.db_cursor.fetchall()
-for target in recent_targets:
-time_ago = (datetime.now() - datetime.fromisoformat(target[2].replace('Z', '+00:00'))).total_seconds()
-print(f" @{target[0] or 'N/A'}: {target[1]} жалоб, {time_ago/3600:.1f} часов назад")
+    recent_targets = self.db_cursor.fetchall()
+    for target in recent_targets:
+        time_ago = (datetime.now() - datetime.fromisoformat(target[2].replace('Z', '+00:00'))).total_seconds()
+        print(f" @{target[0] or 'N/A'}: {target[1]} жалоб, {time_ago/3600:.1f} часов назад")
 
-input("\nНажмите Enter чтобы продолжить...")
+    input("\nНажмите Enter чтобы продолжить...")
 
 async def run(self):
-"""Основной метод запуска бота"""
-try:
-print("\n" + "="*60)
-print(" SnoserTg v3.0 Initializing...")
-print("="*60)
+    """Основной метод запуска бота"""
+    try:
+        print("\n" + "="*60)
+        print(" SnoserTg v3.0 Initializing...")
+        print("="*60)
 
-Загружаем конфигурацию
-self.load_config()
+        # Загружаем конфигурацию
+        self.load_config()
 
-Загружаем аккаунты
-await self.load_accounts()
+        # Загружаем аккаунты
+        await self.load_accounts()
 
-if not self.active_accounts:
-print("\n⚠️ Нет активных аккаунтов!")
-print("Добавьте хотя бы один аккаунт для работы.")
-await self.add_account_menu()
-await self.load_accounts()
+        if not self.active_accounts:
+            print("\n⚠️ Нет активных аккаунтов!")
+            print("Добавьте хотя бы один аккаунт для работы.")
+            await self.add_account_menu()
+            await self.load_accounts()
 
-if not self.active_accounts:
-print("❌ Не удалось загрузить аккаунты. Выход.")
-return
+        if not self.active_accounts:
+            print("❌ Не удалось загрузить аккаунты. Выход.")
+            return
 
-Запускаем интерактивное меню
-await self.interactive_menu()
+        # Запускаем интерактивное меню
+        await self.interactive_menu()
 
-except KeyboardInterrupt:
-logger.info("\n⚠️ Работа прервана пользователем")
-except Exception as e:
-logger.error(f"❌ Критическая ошибка: {e}")
-import traceback
-traceback.print_exc()
-finally:
+    except KeyboardInterrupt:
+        logger.info("\n⚠️ Работа прервана пользователем")
+    except Exception as e:
+        logger.error(f"❌ Критическая ошибка: {e}")
+        import traceback
+        traceback.print_exc()
+    finally:
+        # Отключаем все клиенты
+        for account in self.active_accounts:
+            try:
+                await account['client'].disconnect()
+            except:
+                pass
 
-Отключаем все клиенты
-for account in self.active_accounts:
-try:
-await account['client'].disconnect()
-except:
-pass
+        # Закрываем базу данных
+        if hasattr(self, 'db_conn'):
+            self.db_conn.close()
 
-Закрываем базу данных
-if hasattr(self, 'db_conn'):
-self.db_conn.close()
-
-logger.info("👋 SnoserTg завершил работу")
+        logger.info("👋 SnoserTg завершил работу")
 
 def quick_start():
-"""Быстрый старт для ленивых"""
-print("\n" + "="*60)
-print(" 🚀 БЫСТРЫЙ СТАРТ SnoserTg v3.0")
-print("="*60)
+    """Быстрый старт для ленивых"""
+    print("\n" + "="*60)
+    print(" 🚀 БЫСТРЫЙ СТАРТ SnoserTg v3.0")
+    print("="*60)
 
-bot = UltraComplaintBot()
+    bot = UltraComplaintBot()
 
-Пытаемся загрузить существующие аккаунты
-asyncio.run(bot.load_accounts())
+    # Пытаемся загрузить существующие аккаунты
+    asyncio.run(bot.load_accounts())
 
-if not bot.active_accounts:
-print("\n📱 НЕТ СОХРАНЕННЫХ АККАУНТОВ")
-print("Добавьте свой первый аккаунт:")
+    if not bot.active_accounts:
+        print("\n📱 НЕТ СОХРАНЕННЫХ АККАУНТОВ")
+        print("Добавьте свой первый аккаунт:")
 
-phone = input("\nВведите номер телефона (+79991234567): ").strip()
-if not phone.startswith('+'):
-phone = '+' + phone
+        phone = input("\nВведите номер телефона (+79991234567): ").strip()
+        if not phone.startswith('+'):
+            phone = '+' + phone
 
-use_default = input(f"Использовать стандартные API ключи? (2040/{DEFAULT_API_HASH[:10]}...) (yes/NO): ").strip().lower()
+        use_default = input(f"Использовать стандартные API ключи? (2040/{DEFAULT_API_HASH[:10]}...) (yes/NO): ").strip().lower()
 
-if use_default == 'no':
-api_id = input("API ID: ").strip()
-api_hash = input("API Hash: ").strip()
+        if use_default == 'no':
+            api_id = input("API ID: ").strip()
+            api_hash = input("API Hash: ").strip()
 
-if not api_id or not api_hash:
-api_id, api_hash = DEFAULT_API_ID, DEFAULT_API_HASH
-else:
-api_id, api_hash = DEFAULT_API_ID, DEFAULT_API_HASH
+            if not api_id or not api_hash:
+                api_id, api_hash = DEFAULT_API_ID, DEFAULT_API_HASH
+        else:
+            api_id, api_hash = DEFAULT_API_ID, DEFAULT_API_HASH
 
-print(f"\n🔐 Используются ключи:")
-print(f" API ID: {api_id}")
-print(f" API Hash: {api_hash[:15]}...")
+        print(f"\n🔐 Используются ключи:")
+        print(f" API ID: {api_id}")
+        print(f" API Hash: {api_hash[:15]}...")
 
-confirm = input("\nПродолжить? (yes/no): ").strip().lower()
+        confirm = input("\nПродолжить? (yes/no): ").strip().lower()
 
-if confirm == 'yes':
-success = asyncio.run(bot.add_account(phone, api_id, api_hash))
-if success:
-print("✅ Аккаунт добавлен! Перезагружаем...")
-asyncio.run(bot.load_accounts())
-else:
-print("❌ Не удалось добавить аккаунт!")
-return
-else:
-print("❌ Отменено!")
-return
+        if confirm == 'yes':
+            success = asyncio.run(bot.add_account(phone, api_id, api_hash))
+            if success:
+                print("✅ Аккаунт добавлен! Перезагружаем...")
+                asyncio.run(bot.load_accounts())
+            else:
+                print("❌ Не удалось добавить аккаунт!")
+                return
+        else:
+            print("❌ Отменено!")
+            return
 
-Автоматически запускаем режим массового уничтожения
-print("\n💀 АВТОМАТИЧЕСКИЙ РЕЖИМ УНИЧТОЖЕНИЯ")
-print("Бот будет автоматически искать и уничтожать цели")
+    # Автоматически запускаем режим массового уничтожения
+    print("\n💀 АВТОМАТИЧЕСКИЙ РЕЖИМ УНИЧТОЖЕНИЯ")
+    print("Бот будет автоматически искать и уничтожать цели")
 
-bot.is_running = True
-asyncio.run(bot.mass_destruction_mode())
+    bot.is_running = True
+    asyncio.run(bot.mass_destruction_mode())
 
 def main():
-"""Главная функция"""
-print("\n" + "="*60)
-print(" SnoserTg v3.0 - by MrFalid")
-print("="*60)
-print(" Ультра-агрессивный инструмент гарантированного")
-print(" уничтожения Telegram аккаунтов")
-print("="*60)
+    """Главная функция"""
+    print("\n" + "="*60)
+    print(" SnoserTg v3.0 - by MrFalid")
+    print("="*60)
+    print(" Ультра-агрессивный инструмент гарантированного")
+    print(" уничтожения Telegram аккаунтов")
+    print("="*60)
 
-print("\n🎯 ВЫБЕРИТЕ РЕЖИМ РАБОТЫ:")
-print("1. 🚀 Быстрый старт (автоматический режим)")
-print("2. ⚙️ Расширенный режим (полный контроль)")
-print("3. ❌ Выход")
+    print("\n🎯 ВЫБЕРИТЕ РЕЖИМ РАБОТЫ:")
+    print("1. 🚀 Быстрый старт (автоматический режим)")
+    print("2. ⚙️ Расширенный режим (полный контроль)")
+    print("3. ❌ Выход")
 
-while True:
-choice = input("\nВыберите режим (1-3): ").strip()
+    while True:
+        choice = input("\nВыберите режим (1-3): ").strip()
 
-if choice == "1":
-quick_start()
-break
-elif choice == "2":
-bot = UltraComplaintBot()
-asyncio.run(bot.run())
-break
-elif choice == "3":
-print("👋 До свидания!")
-break
-else:
-print("❌ Неверный выбор!")
+        if choice == "1":
+            quick_start()
+            break
+        elif choice == "2":
+            bot = UltraComplaintBot()
+            asyncio.run(bot.run())
+            break
+        elif choice == "3":
+            print("👋 До свидания!")
+            break
+        else:
+            print("❌ Неверный выбор!")
+if __name__ == "__main__":
+    # Проверка зависимостей
+    try:
+        import telethon
+        import cryptography
+    except ImportError:
+        print("❌ Необходимо установить зависимости!")
+        print("Установите командами:")
+        print("pip install telethon cryptography")
+        sys.exit(1)
 
-if name == "main":
+    # Проверяем наличие файла с ключами
+    if not os.path.exists('session_key.key'):
+        print("🔑 Генерирую ключ шифрования сессий...")
 
-Проверка зависимостей
-try:
-import telethon
-import cryptography
-except ImportError:
-print("❌ Необходимо установить зависимости!")
-print("Установите командами:")
-print("pip install telethon cryptography")
-sys.exit(1)
+    # Создаем необходимые директории
+    os.makedirs('sessions', exist_ok=True)
 
-Проверяем наличие файла с ключами
-if not os.path.exists('session_key.key'):
-print("🔑 Генерирую ключ шифрования сессий...")
-
-Создаем необходимые директории
-os.makedirs('sessions', exist_ok=True)
-
-Запуск
-main()
+    # Запуск
+    main()
