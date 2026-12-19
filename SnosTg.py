@@ -638,8 +638,8 @@ print(f" 👥 Рабочих аккаунтов: {active_accounts}")
 print(f" ❌ Забанено аккаунтов: {banned_accounts}")
 
 if self.destruction_stats['last_destroyed']:
-last_destroyed = (datetime.now() - self.destruction_stats['last_destroyed']).total_seconds()
-print(f" ⏰ Последнее уничтожение: {last_destroyed/60:.1f} мин назад")
+    last_destroyed = (datetime.now() - self.destruction_stats['last_destroyed']).total_seconds()
+    print(f" ⏰ Последнее уничтожение: {last_destroyed/60:.1f} мин назад")
 
 print("\n⚙️ ТЕКУЩИЕ НАСТРОЙКИ:")
 for key, value in self.config.items():
