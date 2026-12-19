@@ -602,34 +602,61 @@ class UltraComplaintBot:
 
         except Exception as e:
             logger.error(f"❌ Ошибка поиска целей у аккаунта {account['phone']}: {e}")
+try:
+    # ... код выше (не показан), который вы уже написали ...
 
-    return targets
+    # --- проверяем, есть ли пользователь в базе ---
+    self.db_cursor.execute(
+        'SELECT 1 FROM targets WHERE user_id = ?',
+        (user_id,)
+    )
+    exists = self.db_cursor.fetchone() is not None
 
-def show_dashboard(self):
-    """Показать информационную панель"""
-    print("\n" + "="*60)
-    print("                  SnoserTg v3.0")
-    print("           Ультра-агрессивный дестрой бот")
-    print("                   by MrFalid")
-    print("="*60)
+    if not exists:
+        # Определяем приоритет по активности
+        priority = 1
+        if hasattr(dialog.entity, 'status'):
+            priority += 1
+        if dialog.message and dialog.message.message:
+            priority += 1
 
-    # Статистика из базы данных
-    self.db_cursor.execute('SELECT COUNT(*) FROM targets WHERE status = "destroyed"')
-    total_destroyed = self.db_cursor.fetchone()[0]
+        targets.append({
+            'id': user_id,
+            'username': username,
+            'priority': priority
+        })
 
-    self.db_cursor.execute('SELECT COUNT(*) FROM targets WHERE status = "active"')
-    active_targets = self.db_cursor.fetchone()[0]
+        # Добавляем в базу
+        self.db_cursor.execute(
+            '''
+            INSERT INTO targets (user_id, username, priority)
+            VALUES (?, ?, ?)
+            ''',
+            (user_id, username, priority)
+        )
+        self.db_conn.commit()
+    else:
+        # пользователь уже в базе — обновим имя и приоритет
+        priority = 1
+        if hasattr(dialog.entity, 'status'):
+            priority += 1
+        if dialog.message and dialog.message.message:
+            priority += 1
 
-    self.db_cursor.execute('SELECT SUM(complaints_sent) FROM targets')
-    total_complaints = self.db_cursor.fetchone()[0] or 0
+        self.db_cursor.execute(
+            '''
+            UPDATE targets
+            SET username = ?, priority = ?
+            WHERE user_id = ?
+            ''',
+            (username, priority, user_id)
+        )
+        self.db_conn.commit()
 
-    self.db_cursor.execute('SELECT COUNT(*) FROM accounts WHERE banned = FALSE')
-    active_accounts = self.db_cursor.fetchone()[0]
+except Exception as e:
+    print(f"[!] Ошибка при обработке цели {user_id}: {e}")
 
-    self.db_cursor.execute('SELECT COUNT(*) FROM accounts WHERE banned = TRUE')
-    banned_accounts = self.db_cursor.fetchone()[0]
-
-    print(f"\n📊 СТАТИСТИКА УНИЧТОЖЕНИЯ:")
+return targets
     print(f" ☠️ Уничтожено аккаунтов: {total_destroyed}")
     print(f" 🎯 Активных целей в базе: {active_targets}")
     print(f" 📨 Всего отправлено жалоб: {total_complaints}")
